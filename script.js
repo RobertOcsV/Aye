@@ -1372,7 +1372,7 @@ function initPortal() {
     function smoothScrollTo(y, dur) {
         const html = document.documentElement;
         const prev = html.style.scrollBehavior;
-        html.style.scrollBehavior = 'auto';      // o styles.css usa smooth — atrapalharia o rAF
+        html.style.scrollBehavior = 'auto';      // cada passo do rAF tem de ser instantâneo, mesmo se algum CSS ligar smooth
         const y0 = window.scrollY, dy = y - y0, t0 = performance.now();
         let cancelled = false;
         const cancel = () => { cancelled = true; };
@@ -1406,8 +1406,10 @@ function initPortal() {
 
     window.addEventListener('resize', resize);
 
-    const io = new IntersectionObserver(([entry]) => {
-        inView = entry.isIntersecting;
+    // vale o último registro: num quadro pesado podem chegar dois de uma vez (saiu e voltou),
+    // e ler só o primeiro podia deixar o céu parado com o portal na tela
+    const io = new IntersectionObserver(entries => {
+        inView = entries[entries.length - 1].isIntersecting;
         if (inView && !document.hidden) start(); else stop();
     });
     io.observe(root);
@@ -1717,7 +1719,7 @@ function initProcess() {
     });
 
     // animações contínuas (ondas, anel, axé) só com a seção na tela
-    new IntersectionObserver(([entry]) => root.classList.toggle('is-live', entry.isIntersecting)).observe(root);
+    new IntersectionObserver(entries => root.classList.toggle('is-live', entries[entries.length - 1].isIntersecting)).observe(root);
 }
 
 // Inicializar todas as animações quando DOM carregar
@@ -1922,9 +1924,11 @@ function initRoda() {
 
     function resizeCanvas() {
         if (!ctx) return;
-        W = Math.max(1, root.clientWidth);
-        H = Math.max(1, root.clientHeight);
-        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, root.clientWidth);
+        const h = Math.max(1, root.clientHeight);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (w === W && h === H && dpr === DPR) return;   // no celular a barra de endereço dispara resize sem mudar a seção
+        W = w; H = h; DPR = dpr;
         canvas.width = Math.round(W * DPR);
         canvas.height = Math.round(H * DPR);
     }
@@ -2002,16 +2006,17 @@ function initRoda() {
 
     window.addEventListener('resize', () => { measure(); resizeCanvas(); });
 
-    new IntersectionObserver(([entry]) => {
-        inView = entry.isIntersecting;
+    // vale o último registro (num quadro pesado podem chegar dois de uma vez)
+    new IntersectionObserver(entries => {
+        inView = entries[entries.length - 1].isIntersecting;
         root.classList.toggle('is-live', inView);
         if (inView) start(); else stop();
     }, { rootMargin: '80px 0px' }).observe(root);
 
     // entrada: a roda chega girando quando aparece de verdade
     if (!REDUCED) {
-        const once = new IntersectionObserver(([entry]) => {
-            if (!entry.isIntersecting) return;
+        const once = new IntersectionObserver(entries => {
+            if (!entries.some(e => e.isIntersecting)) return;
             once.disconnect();
             if (window.gsap) gsap.to(motion, { intro: 1, duration: 2, ease: 'power3.out' });
             else motion.intro = 1;

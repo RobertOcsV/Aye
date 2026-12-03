@@ -15,7 +15,8 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* Sem "html { scroll-behavior: smooth }": com ele o ScrollTrigger mede tudo deslocado
+   quando recalcula com a página rolada, e as animações deixam de disparar (ver styles.css). */
 
 body {
     font-family: 'Raleway', sans-serif;

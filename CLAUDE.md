@@ -72,6 +72,8 @@ GSAP's ScrollTrigger plugin is used extensively for scroll-based animations:
 - `toggleActions: 'play none none reverse'` pattern for clean entrance/exit
 - Parallax effects use `scrub: true` for smooth scroll-linked animations
 - Optimized for mobile with reduced `autoRefreshEvents`
+- **Never set `scroll-behavior: smooth` on `html`** (styles.css / catalogo.css). `ScrollTrigger.refresh()` scrolls to 0 to measure and back; in Chrome/Android that jump turns smooth, every trigger ends up shifted by the current scroll, and the portal, the hero logo and the other scroll animations freeze when the user scrolls back up. Smooth scrolls in the site pass `behavior: 'smooth'` in JS instead.
+- Give every `<img>` its `width`/`height` (or a reserved box): a lazy image that grows the page makes `initLayoutRefresh()` call `ScrollTrigger.refresh()` in the middle of the scroll.
 
 ### 3. Form Handling
 
@@ -190,6 +192,7 @@ The landing page follows this flow:
 3. **Forms not submitting**: Remember to configure `WHATSAPP_NUMBER` and `FORM_ENDPOINT`
 4. **Image paths**: Paths are case-sensitive (`Img/` directory)
 5. **Mobile performance**: Test animations on actual devices, not just responsive mode
+6. **3D model on mobile**: keep `touch-action="pan-y"` on each `<model-viewer>`; model-viewer's default (`none`) captures the finger, so the page does not scroll when the swipe starts on the model
 
 ## Browser Support
 

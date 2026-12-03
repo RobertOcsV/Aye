@@ -11,9 +11,11 @@
     box-sizing: border-box;
 }
 
-html {
-    scroll-behavior: smooth;
-}
+/* Sem "html { scroll-behavior: smooth }": o ScrollTrigger, ao recalcular com a página
+   rolada (imagem lazy carregando, voltar à aba, girar o celular), rola até o topo para
+   medir e volta. Com smooth no CSS essa ida ao topo vira animada no Chrome, ele mede
+   tudo deslocado e o portal, o logo do hero e as outras animações congelam ao subir de
+   novo. As rolagens suaves do site já pedem behavior: 'smooth' no próprio script. */
 
 body {
     font-family: 'Raleway', sans-serif;

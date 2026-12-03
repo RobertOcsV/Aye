@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="Img/logo-branco-sem-fundo.png">
     <!-- ?v= fura o cache: o Cloudflare manda o navegador guardar CSS/JS por 4h.
          Toda vez que mudar o styles.css ou o script.js, troque o valor aqui e no script.js lá embaixo. -->
-    <link rel="stylesheet" href="styles.css?v=2026-12-03-roda">
+    <link rel="stylesheet" href="styles.css?v=2026-12-03-mobile">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Raleway:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
@@ -20,9 +20,9 @@
     <header class="header">
         <nav class="nav">
             <div class="logo-container">
-                <img src="Img/logo-colorido-sem-fundo.png" alt="Ayê Logo" class="logo">
+                <img src="Img/logo-colorido-sem-fundo.png" alt="Ayê Logo" class="logo" width="1024" height="1024">
                 <!-- versão clara: aparece com o header transparente sobre o banner escuro -->
-                <img src="Img/logo-branco-sem-fundo.png" alt="" class="logo logo--light" aria-hidden="true">
+                <img src="Img/logo-branco-sem-fundo.png" alt="" class="logo logo--light" aria-hidden="true" width="1024" height="1024">
             </div>
             <div class="nav-actions">
                 <a href="catalogo.html" class="nav-link-catalog">Catálogo</a>
@@ -104,7 +104,7 @@
                 </div>
 
                 <h1 class="hero-brand" aria-label="Ayê">
-                    <img src="Img/logo-colorido-sem-fundo.png" alt="Ayê" class="hero-brand-logo" fetchpriority="high">
+                    <img src="Img/logo-colorido-sem-fundo.png" alt="Ayê" class="hero-brand-logo" width="1024" height="1024" fetchpriority="high">
                 </h1>
 
                 <div class="hero-phrase-stage">
@@ -126,6 +126,8 @@
                 <!-- Anéis decorativos de fundo -->
 
                 <div class="model-carousel">
+                    <!-- touch-action="pan-y": no celular, arrastar na vertical rola a página e na horizontal
+                         gira o modelo (o padrão do model-viewer prende o dedo e a página não desce) -->
                     <div class="model-track">
                         <!-- Pomba Gira -->
                         <div class="model-slide active">
@@ -140,6 +142,7 @@
                                     auto-rotate-delay="0"
                                     rotation-per-second="18deg"
                                     camera-controls
+                                    touch-action="pan-y"
                                     shadow-intensity="2.5"
                                     shadow-softness="0.4"
                                     exposure="0.85"
@@ -161,6 +164,7 @@
                                     auto-rotate-delay="0"
                                     rotation-per-second="18deg"
                                     camera-controls
+                                    touch-action="pan-y"
                                     shadow-intensity="2.5"
                                     shadow-softness="0.4"
                                     exposure="0.85"
@@ -182,6 +186,7 @@
                                     auto-rotate-delay="0"
                                     rotation-per-second="18deg"
                                     camera-controls
+                                    touch-action="pan-y"
                                     shadow-intensity="2.5"
                                     shadow-softness="0.4"
                                     exposure="0.85"
@@ -253,7 +258,7 @@
                     <p class="story-paragraph">Cada peça nasce da escuta: cores, símbolos e fundamentos validados com suas tradição, materializados com tecnologia 3D de precisão e acabamento manual.</p>
                 </div>
                 <div class="story-image">
-                    <img src="Img/Ayê-Logo-Principal-Vertical-Sem-Fundopng.png" alt="Produtos Ayê" class="story-img" loading="lazy">
+                    <img src="Img/Ayê-Logo-Principal-Vertical-Sem-Fundopng.png" alt="Produtos Ayê" class="story-img" width="1536" height="1024" loading="lazy">
                 </div>
             </div>
         </section>
@@ -721,7 +726,7 @@
 
             <!-- Logo & Tagline -->
             <div class="footer-brand">
-                <img src="Img/Ayê-Logo-Principal-horizontal-branco-sem-fundo.png" alt="Ayê" class="footer-logo" loading="lazy">
+                <img src="Img/Ayê-Logo-Principal-horizontal-branco-sem-fundo.png" alt="Ayê" class="footer-logo" width="1536" height="1024" loading="lazy">
                 <p class="footer-tagline">Do Orum ao Ayê — materializamos o sagrado com respeito e devoção.</p>
             </div>
 
@@ -779,6 +784,6 @@
     <!-- EmailJS removido — seção newsletter está comentada, não há formulário de email ativo -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="script.js?v=2026-12-03-roda"></script>
+    <script src="script.js?v=2026-12-03-mobile"></script>
 </body>
 </html>
