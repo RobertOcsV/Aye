@@ -49,7 +49,7 @@ The site uses a modular animation initialization system. Each major section has 
 - `initHeroAnimations()` - Hero section reveal with staggered text appearance
 - `initStoryAnimations()` - Story section with parallax icon rotation
 - `initAboutAnimations()` - Cards with floating effect and icon glow
-- `initProcessAnimations()` - Step-by-step process reveal with number animations
+- `initProcess()` - Process section as a pinned, scroll-driven stage (600svh; 500svh on mobile): one piece (Ogum) goes through the four steps — light + ring of words → gold sketch drawing + wireframe → resin printing layer by layer → color blooms and the altar opens. Images in `Img/processo/` (780×1170 crops of `Img/Ogum.jpeg`). Without JS or with reduced motion, the section is a static editorial list
 - `initProductsAnimations()` - Product cards with entrance and hover effects
 - `initBenefitsAnimations()` - Benefits list with slide-in effects
 - `initNewsletterAnimations()` - Newsletter form animations

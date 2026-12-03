@@ -1688,67 +1688,693 @@ main {
     line-height: 1.6;
 }
 
-/* Process Section */
+/* ═══════════════════════════════════════════════════════════
+   PROCESSO DE CRIAÇÃO · "a peça atravessa o processo"
+   Uma imagem (Ogum) passa pelas quatro etapas num palco "sticky":
+   a escuta → o traço dourado → a resina → a cor e o altar.
+   Sem .is-cinematic (sem JS ou com movimento reduzido) a seção é
+   uma lista com a peça pronta. Lógica em initProcess() no script.js.
+   ═══════════════════════════════════════════════════════════ */
+
 .process {
-    padding: 6rem 2rem;
-    background-color: white;
-}
-
-.process-content {
-    max-width: 1400px;
-    margin: 0 auto;
-}
-
-.process-steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 3rem;
-    margin-top: 3rem;
-}
-
-.process-step {
-    background: linear-gradient(135deg, var(--creme) 0%, white 100%);
-    padding: 2.5rem 2rem;
-    border-radius: 12px;
-    border-top: 4px solid var(--verde);
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-    transition: all 0.3s ease;
-    opacity: 1;
-}
-
-.process-step:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
-    border-top-color: var(--terracota);
-}
-
-.step-number {
-    width: 60px;
-    height: 60px;
-    background: linear-gradient(135deg, var(--terracota), var(--marrom));
+    --night-0: #0b0705;
+    --night-1: #170f0b;
+    --night-2: #2a1c15;
+    --gold: #e9c48c;
+    --terra-light: #e2a083;
+    --pc-header: 88px;
+    position: relative;
+    padding: 7.5rem 2rem 6.5rem;
     color: var(--creme);
-    border-radius: 50%;
+    background:
+        radial-gradient(ellipse 60% 50% at 66% 46%, rgba(166, 91, 66, .16) 0%, transparent 70%),
+        radial-gradient(ellipse 110% 85% at 60% 42%, var(--night-2) 0%, var(--night-1) 48%, var(--night-0) 100%);
+}
+
+/* acima da textura do .bg-earth-wrap: ela rolaria por cima do palco parado */
+.bg-earth-wrap > .process {
+    z-index: 3;
+}
+
+/* emendas com as seções vizinhas (as cores das bordas delas) */
+.process::before,
+.process::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    height: 16vh;
+    pointer-events: none;
+}
+
+.process::before {
+    top: 0;
+    background: linear-gradient(90deg, #48513b 0%, #41322a 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+    mask-image: linear-gradient(to bottom, #000, transparent);
+}
+
+.process::after {
+    bottom: 0;
+    background: linear-gradient(90deg, #625f43 0%, #8e5c42 100%);
+    -webkit-mask-image: linear-gradient(to top, #000, transparent);
+    mask-image: linear-gradient(to top, #000, transparent);
+}
+
+/* ── lista (padrão: sem JS ou com movimento reduzido) ── */
+.process-stage {
+    position: relative;
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    grid-template-areas:
+        "head   head"
+        "visual steps";
+    gap: 3.5rem clamp(2.5rem, 6vw, 6rem);
+    align-items: center;
+}
+
+.pc-head {
+    grid-area: head;
+    text-align: center;
+}
+
+.pc-title {
+    margin: 0;
+    font-family: 'Lora', Georgia, serif;
+    font-size: clamp(2.6rem, 5.4vw, 5rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.012em;
+    color: var(--creme);
+}
+
+.pc-title-line {
+    display: block;
+}
+
+.pc-title-line--accent,
+.pc-step-line--accent {
+    font-style: italic;
+    color: var(--terra-light);
+}
+
+.pc-subtitle {
+    max-width: 36ch;
+    margin: 1.4rem auto 0;
+    font-size: clamp(1rem, 1.3vw, 1.2rem);
+    line-height: 1.6;
+    color: rgba(242, 231, 218, .7);
+}
+
+.pc-visual {
+    grid-area: visual;
+    position: relative;
+    margin: 0;
+    isolation: isolate;
+}
+
+.pc-still {
+    display: block;
+    width: 100%;
+    height: auto;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 62%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 62%, transparent 100%);
+}
+
+.pc-art,
+.pc-aura,
+.pc-bignum,
+.pc-eyebrow,
+.pc-rail {
+    display: none;
+}
+
+.pc-steps {
+    grid-area: steps;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2.2rem;
+}
+
+.pc-step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.4rem;
+    padding-top: 1.7rem;
+    border-top: 1px solid rgba(233, 196, 140, .16);
+}
+
+.pc-step-num {
+    grid-row: span 2;
+    padding-top: .5rem;
+    font-family: 'Lora', Georgia, serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--gold);
+}
+
+.pc-step-title {
+    margin: 0 0 .7rem;
+    font-size: clamp(1.7rem, 2.5vw, 2.4rem);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--creme);
+}
+
+.pc-step-text {
+    max-width: 46ch;
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: rgba(242, 231, 218, .8);
+}
+
+/* letras e palavras (o script quebra o texto) */
+.pc-w {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.pc-c {
+    display: inline-block;
+}
+
+/* ── palco (o script liga .is-cinematic) ── */
+.process.is-cinematic {
+    height: 600vh;
+    height: 600svh;
+    padding: 0;
+}
+
+.process.is-cinematic .process-stage {
+    --pc-vis-h: min(calc(100vh - var(--pc-header) - 13vh), 880px);
+    /* margem lateral alinhada ao conteúdo do header (1400px) em telas largas */
+    --pc-gutter: max(5vw, calc((100% - 1400px) / 2 + 1.5rem));
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    max-width: none;
+    margin: 0;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "steps visual";
+    gap: 0 2vw;
+    padding: calc(var(--pc-header) + 2vh) var(--pc-gutter) 7vh;
+    align-items: center;
+}
+
+/* abertura: o título no centro do palco */
+.process.is-cinematic .pc-head {
+    position: absolute;
+    inset: var(--pc-header) 0 0;
+    z-index: 3;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: 2rem;
-    font-weight: 700;
-    margin-bottom: 1.5rem;
-    box-shadow: 0 5px 15px rgba(166, 91, 66, 0.3);
+    padding: 0 6vw 6vh;
+    pointer-events: none;
 }
 
-.process-step h3 {
-    font-size: 1.5rem;
-    color: var(--marrom);
-    margin-bottom: 1rem;
-    font-weight: 700;
+.process.is-cinematic .pc-title {
+    font-size: clamp(3.2rem, 8.4vw, 9.2rem);
+    line-height: .96;
+    text-shadow: 0 0 40px rgba(11, 7, 5, .6);
 }
 
-.process-step p {
-    color: var(--verde);
-    font-size: 1rem;
+.process.is-cinematic .pc-subtitle {
+    margin-top: 2rem;
+    font-size: clamp(1rem, 1.35vw, 1.3rem);
+}
+
+.process.is-cinematic .pc-eyebrow {
+    position: absolute;
+    top: calc(var(--pc-header) + 4.5vh);
+    left: var(--pc-gutter);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: .38em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0;
+}
+
+.pc-eyebrow-bar {
+    width: 36px;
+    height: 1.5px;
+    background: var(--terra-light);
+}
+
+/* as quatro etapas ocupam o mesmo lugar; o scroll troca uma pela outra */
+.process.is-cinematic .pc-steps {
+    grid-area: steps;
+    position: relative;
+    z-index: 2;
+    gap: 0;
+}
+
+.process.is-cinematic .pc-step {
+    grid-area: 1 / 1;
+    display: block;
+    padding: 0;
+    border: 0;
+}
+
+.process.is-cinematic .pc-step-num {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.6rem;
+    padding: 0;
+    font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+    opacity: 0;
+}
+
+.process.is-cinematic .pc-step-num::after {
+    content: '';
+    width: 3.4rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+/* o teto (5.2rem) faz "Pintura Manual" caber na coluna em telas largas */
+.process.is-cinematic .pc-step-title {
+    margin: 0 0 2.1rem;
+    font-size: clamp(2.6rem, 5.4vw, 5.2rem);
+    line-height: 1;
+    letter-spacing: -.014em;
+}
+
+/* cada linha é uma máscara: as letras sobem de baixo dela. Linha quebrada estragaria o efeito
+   (a letra "escondida" cairia na 2ª linha, ainda dentro da máscara) — por isso nowrap */
+.process.is-cinematic .pc-step-line {
+    display: block;
+    overflow: hidden;
+    padding: 0 .05em .14em;
+    margin: 0 -.05em -.14em;
+    white-space: nowrap;
+}
+
+.process.is-cinematic .pc-step-text {
+    max-width: 33ch;
+    font-size: clamp(1.02rem, 1.22vw, 1.22rem);
     line-height: 1.7;
-    text-align: justify;
+    color: rgba(242, 231, 218, .92);
+    opacity: 0;
+}
+
+/* a peça */
+.process.is-cinematic .pc-visual {
+    grid-area: visual;
+    justify-self: center;
+    z-index: 1;
+    height: var(--pc-vis-h);
+    aspect-ratio: 2 / 3;
+    /* abertura: a luz nasce no centro do palco (o script calcula --pc-ix/--pc-iy e leva --pc-k de 1 a 0).
+       Os valores de partida das variáveis ficam aqui: o refresh do ScrollTrigger apaga o inline e volta a eles. */
+    --pc-k: 1;
+    translate: calc(var(--pc-ix, 0px) * var(--pc-k)) calc(var(--pc-iy, 0px) * var(--pc-k));
+}
+
+.process.is-cinematic .pc-still {
+    display: none;
+}
+
+.process.is-cinematic .pc-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.process.is-cinematic .pc-aura {
+    display: block;
+    position: absolute;
+    inset: -28% -78%;
+    z-index: -2;
+    background: radial-gradient(closest-side, rgba(233, 196, 140, .2), rgba(166, 91, 66, .1) 55%, transparent);
+    opacity: .55;
+    pointer-events: none;
+}
+
+.process.is-cinematic .pc-aura--warm {
+    background: radial-gradient(closest-side, rgba(255, 168, 92, .26), rgba(166, 91, 66, .14) 50%, transparent);
+    opacity: 0;
+}
+
+/* número gigante, vazado, que rola de etapa em etapa */
+.process.is-cinematic .pc-bignum {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: 68%;
+    height: 1em;
+    overflow: hidden;
+    transform: translateY(-52%);
+    font-family: 'Lora', Georgia, serif;
+    font-size: calc(var(--pc-vis-h) * .78);
+    font-weight: 600;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(233, 196, 140, .15);
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+}
+
+.pc-bignum-track > span {
+    display: block;
+    height: 1em;
+    text-align: right;
+}
+
+/* trilho das etapas (clicável) */
+.process.is-cinematic .pc-rail {
+    position: absolute;
+    left: var(--pc-gutter);
+    bottom: 5.5vh;
+    z-index: 3;
+    display: flex;
+    gap: 1.8rem;
+    opacity: 0;
+}
+
+.pc-rail-item {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: baseline;
+    gap: .55rem;
+    padding: .35rem 0;
+    border: 0;
+    background: none;
+    font-family: 'Raleway', sans-serif;
+    color: rgba(242, 231, 218, .42);
+    cursor: pointer;
+    transition: color .4s ease;
+}
+
+.pc-rail-num {
+    font-family: 'Lora', Georgia, serif;
+    font-size: .9rem;
+    font-style: italic;
+}
+
+.pc-rail-label {
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+}
+
+.pc-rail-bar {
+    grid-column: 1 / -1;
+    display: block;
+    height: 1px;
+    overflow: hidden;
+    background: rgba(242, 231, 218, .14);
+}
+
+.pc-rail-bar i {
+    display: block;
+    height: 100%;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+
+.pc-rail-item:hover,
+.pc-rail-item.is-active {
+    color: var(--creme);
+}
+
+.pc-rail-item:focus-visible {
+    outline: 1px solid var(--gold);
+    outline-offset: 4px;
+}
+
+/* ── SVG da peça ── */
+.pc-layers {
+    opacity: 0;
+}
+
+.pc-ring,
+.pc-meridian {
+    fill: none;
+    stroke: rgba(242, 231, 218, .42);
+    stroke-width: 1.6;
+}
+
+.pc-meridian {
+    stroke: rgba(242, 231, 218, .2);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pc-turn 6.5s ease-in-out infinite paused;
+}
+
+.pc-meridian--b {
+    animation-delay: -3.25s;
+}
+
+.pc-axis {
+    stroke: rgba(233, 196, 140, .4);
+    stroke-width: 1.4;
+    stroke-dasharray: 4 10;
+    opacity: 0;
+}
+
+.pc-nodes {
+    fill: var(--gold);
+    opacity: 0;
+}
+
+.pc-laser,
+.pc-talk,
+.pc-axe {
+    opacity: 0;
+}
+
+/* escalas conduzidas pelo script via variável (o centro do anel e da semente é o centro da caixa);
+   o valor de partida fica aqui, porque o refresh do ScrollTrigger apaga o inline */
+.pc-talk {
+    --pc-ts: .82;
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: var(--pc-ts);
+}
+
+.pc-spark-body {
+    --pc-ss: 1;
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: var(--pc-ss);
+}
+
+.pc-ripple {
+    fill: none;
+    stroke: rgba(233, 196, 140, .55);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pc-ripple 4.5s cubic-bezier(.22, .6, .3, 1) infinite paused;
+}
+
+.pc-ripple:nth-child(2) { animation-delay: -1.5s; }
+.pc-ripple:nth-child(3) { animation-delay: -3s; }
+
+.pc-talk-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pc-spin 90s linear infinite paused;
+}
+
+.pc-talk-text {
+    font-family: 'Raleway', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: .3em;
+    fill: rgba(242, 231, 218, .62);
+}
+
+.pc-spark-star {
+    fill: #fff6e2;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pc-twinkle 3.4s ease-in-out infinite paused;
+}
+
+.pc-mote {
+    fill: #f6dcaa;
+    opacity: 0;
+    animation: pc-rise 6s linear infinite paused;
+}
+
+/* as animações contínuas só rodam com a seção na tela */
+.process.is-live .pc-meridian,
+.process.is-live .pc-ripple,
+.process.is-live .pc-talk-ring,
+.process.is-live .pc-spark-star,
+.process.is-live .pc-mote {
+    animation-play-state: running;
+}
+
+@keyframes pc-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pc-turn {
+    0%, 100% { transform: scaleX(1); }
+    50%      { transform: scaleX(.04); }
+}
+
+@keyframes pc-ripple {
+    0%   { transform: scale(.35); opacity: 0; }
+    12%  { opacity: .85; }
+    100% { transform: scale(4.4); opacity: 0; }
+}
+
+@keyframes pc-twinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50%      { transform: scale(1.22) rotate(24deg); }
+}
+
+@keyframes pc-rise {
+    0%   { transform: translate(0, 0); opacity: 0; }
+    14%  { opacity: .95; }
+    100% { transform: translate(var(--drift, 0px), var(--rise, -360px)); opacity: 0; }
+}
+
+/* ── celular e tablet ── */
+@media (max-width: 968px) {
+    .process {
+        padding: 5.5rem 1.25rem 5rem;
+    }
+
+    .process-stage {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "head"
+            "visual"
+            "steps";
+        row-gap: 2.5rem;
+    }
+
+    .pc-visual {
+        justify-self: center;
+        width: min(100%, 340px);
+    }
+
+    .process.is-cinematic {
+        height: 500vh;
+        height: 500svh;
+    }
+
+    .process.is-cinematic .process-stage {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas:
+            "visual"
+            "steps";
+        row-gap: 1.2rem;
+        padding: calc(var(--pc-header) + 1.5vh) 1.25rem 11vh;
+        align-items: start;
+        text-align: center;
+    }
+
+    .process.is-cinematic .pc-visual {
+        width: auto;
+        height: 45vh;
+        height: 45svh;
+    }
+
+    /* o anel fica pequeno no celular: letra maior, menos espaço entre elas */
+    .pc-talk-text {
+        font-size: 32px;
+        letter-spacing: .14em;
+    }
+
+    .process.is-cinematic .pc-bignum {
+        right: 70%;
+        font-size: 35vh;
+        font-size: 35svh;
+    }
+
+    .process.is-cinematic .pc-step-num {
+        justify-content: center;
+        margin-bottom: .9rem;
+    }
+
+    .process.is-cinematic .pc-step-num::before {
+        content: '';
+        width: 2.2rem;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--gold));
+    }
+
+    .process.is-cinematic .pc-step-num::after {
+        width: 2.2rem;
+    }
+
+    .process.is-cinematic .pc-step-title {
+        margin-bottom: 1rem;
+        font-size: clamp(2rem, 9.4vw, 3.4rem);
+    }
+
+    .process.is-cinematic .pc-step-text {
+        max-width: 32ch;
+        margin: 0 auto;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .process.is-cinematic .pc-title {
+        font-size: clamp(2.2rem, 10.5vw, 4.8rem);
+    }
+
+    .process.is-cinematic .pc-eyebrow,
+    .pc-rail-label {
+        display: none;
+    }
+
+    .process.is-cinematic .pc-rail {
+        left: 50%;
+        bottom: 3.5vh;
+        gap: 1.2rem;
+        transform: translateX(-50%);
+    }
+}
+
+/* tablet em pé: sobra altura, a peça cresce */
+@media (max-width: 968px) and (min-height: 900px) {
+    .process.is-cinematic .pc-visual {
+        height: 50vh;
+        height: 50svh;
+    }
+}
+
+@media (max-width: 968px) and (max-height: 720px) {
+    .process.is-cinematic .pc-visual {
+        height: 33vh;
+        height: 33svh;
+    }
+
+    .process.is-cinematic .pc-step-text {
+        font-size: .95rem;
+    }
 }
 
 /* Benefits Section */
@@ -2526,8 +3152,7 @@ main {
 
     /* Seções gerais — menos padding lateral no mobile */
     .story,
-    .about,
-    .process {
+    .about {
         padding: 4rem 1.25rem;
     }
 
@@ -2605,14 +3230,9 @@ main {
 
     .about-grid,
     .products-grid,
-    .process-steps,
     .benefits-grid,
     .testimonials-grid {
         grid-template-columns: 1fr;
-    }
-
-    .process-step p {
-        text-align: left;
     }
 
     .form-row {
@@ -2686,8 +3306,7 @@ main {
     }
 
     .story,
-    .about,
-    .process {
+    .about {
         padding: 3.5rem 1rem;
     }
 

@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="Img/logo-branco-sem-fundo.png">
     <!-- ?v= fura o cache: o Cloudflare manda o navegador guardar CSS/JS por 4h.
          Toda vez que mudar o styles.css ou o script.js, troque o valor aqui e no script.js lá embaixo. -->
-    <link rel="stylesheet" href="styles.css?v=2026-11-20-portal">
+    <link rel="stylesheet" href="styles.css?v=2026-12-02-processo">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Raleway:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
@@ -303,36 +303,226 @@
         </section>
 
         <div class="bg-earth-wrap">
-        <section class="process">
-            <div class="process-content">
-                <h2 class="section-title">Nosso Processo de Criação</h2>
-                <p class="section-subtitle">Do Orum ao Ayê: quando o sagrado ganha forma no plano terreno</p>
+        <!-- ═══════════ PROCESSO DE CRIAÇÃO — "a peça atravessa o processo" ═══════════
+             Uma imagem (Ogum) passa pelas quatro etapas num palco "sticky" conduzido pelo scroll:
+             a escuta (luz + anel de palavras) → o traço dourado se desenha → a resina sobe camada
+             por camada → as pinceladas trazem a cor e o altar se abre em volta.
+             Sem JS ou com movimento reduzido, vira uma lista com a peça pronta.
+             Imagens em Img/processo/ (recorte 780×1170 da Img/Ogum.jpeg); lógica em initProcess() no script.js -->
+        <section class="process" aria-labelledby="processTitle">
+            <div class="process-stage">
 
-                <div class="process-steps">
-                    <div class="process-step">
-                        <div class="step-number">1</div>
-                        <h3>Conversa com Propósito</h3>
-                        <p>Conhecemos seu guia, sua energia e a essência que você quer transmitir — tamanho, cores e acessórios.</p>
-                    </div>
-
-                    <div class="process-step">
-                        <div class="step-number">2</div>
-                        <h3>Rascunhos e Modelagem 3D</h3>
-                        <p>Esboços artísticos que você acompanha e ajusta. Depois, o modelo 3D ganha profundidade, textura e alma.</p>
-                    </div>
-
-                    <div class="process-step">
-                        <div class="step-number">3</div>
-                        <h3>Impressão e Acabamento</h3>
-                        <p>Impressão de alta precisão com cura e polimento. Durabilidade e perfeição nos mínimos detalhes.</p>
-                    </div>
-
-                    <div class="process-step">
-                        <div class="step-number">4</div>
-                        <h3>Pintura Manual e Envio</h3>
-                        <p>Cada cor aplicada com devoção, trazendo a energia do seu guia. Embalamos com axé para chegar ao seu altar.</p>
-                    </div>
+                <div class="pc-eyebrow" aria-hidden="true">
+                    <span class="pc-eyebrow-bar"></span>
+                    <span>Nosso processo de criação</span>
                 </div>
+
+                <figure class="pc-visual">
+                    <div class="pc-aura" aria-hidden="true"></div>
+                    <div class="pc-aura pc-aura--warm" aria-hidden="true"></div>
+                    <div class="pc-bignum" aria-hidden="true">
+                        <div class="pc-bignum-track"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+                    </div>
+
+                    <img class="pc-still" src="Img/processo/ogum-cor.webp" alt="Imagem de Ogum impressa em 3D e pintada à mão, sobre um altar" width="780" height="1170" loading="lazy">
+
+                    <svg class="pc-art" viewBox="0 0 780 1170" aria-hidden="true" focusable="false">
+                        <defs>
+                            <!-- vinheta das fotos: a borda da imagem nunca aparece -->
+                            <radialGradient id="pcVigGrad" class="pc-vig-grad" gradientUnits="userSpaceOnUse" cx="390" cy="565" r="380" gradientTransform="translate(390 565) scale(1 1.45) translate(-390 -565)">
+                                <stop offset=".5" stop-color="#fff"/>
+                                <stop offset="1" stop-color="#000"/>
+                            </radialGradient>
+                            <mask id="pcVig" maskUnits="userSpaceOnUse" x="0" y="0" width="780" height="1170">
+                                <rect width="780" height="1170" fill="url(#pcVigGrad)"/>
+                            </mask>
+
+                            <!-- rascunho: o lápis vai e volta pela peça -->
+                            <mask id="pcSketchMask" maskUnits="userSpaceOnUse" x="0" y="0" width="780" height="1170">
+                                <path class="pc-scribble" d="M700 60 L40 190 L740 320 L40 450 L740 580 L40 710 L740 840 L40 970 L740 1100" fill="none" stroke="#fff" stroke-width="260" stroke-linecap="round" stroke-linejoin="round"/>
+                                <rect class="pc-sketch-cut" x="0" y="1170" width="780" height="1200" fill="#000"/>
+                            </mask>
+
+                            <!-- impressão: a resina sobe da base ao topo -->
+                            <mask id="pcBuildMask" maskUnits="userSpaceOnUse" x="0" y="0" width="780" height="1170">
+                                <rect class="pc-build" x="0" y="1170" width="780" height="1200" fill="#fff"/>
+                            </mask>
+
+                            <!-- só a estátua (alfa da resina): camadas e brilho do polimento -->
+                            <mask id="pcMatte" class="pc-matte" maskUnits="userSpaceOnUse" x="0" y="0" width="780" height="1170" mask-type="alpha">
+                                <image data-href="Img/processo/ogum-resina.webp" width="780" height="1170"/>
+                            </mask>
+
+                            <!-- pintura: a cor floresce pela peça, ponto a ponto (data-r = raio final) -->
+                            <radialGradient id="pcBloomGrad">
+                                <stop offset=".42" stop-color="#fff"/>
+                                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                            </radialGradient>
+                            <mask id="pcPaintMask" maskUnits="userSpaceOnUse" x="0" y="0" width="780" height="1170">
+                                <g fill="url(#pcBloomGrad)">
+                                    <circle class="pc-bloom" cx="430" cy="230" r="1" data-r="250"/>
+                                    <circle class="pc-bloom" cx="565" cy="105" r="1" data-r="150"/>
+                                    <circle class="pc-bloom" cx="175" cy="260" r="1" data-r="210"/>
+                                    <circle class="pc-bloom" cx="560" cy="470" r="1" data-r="250"/>
+                                    <circle class="pc-bloom" cx="330" cy="560" r="1" data-r="280"/>
+                                    <circle class="pc-bloom" cx="610" cy="700" r="1" data-r="250"/>
+                                    <circle class="pc-bloom" cx="330" cy="820" r="1" data-r="270"/>
+                                    <circle class="pc-bloom" cx="420" cy="975" r="1" data-r="320"/>
+                                </g>
+                            </mask>
+
+                            <!-- o altar se abre a partir da peça -->
+                            <radialGradient id="pcAltarGrad">
+                                <stop offset=".55" stop-color="#fff"/>
+                                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                            </radialGradient>
+                            <mask id="pcAltarMask" maskUnits="userSpaceOnUse" x="0" y="0" width="780" height="1170">
+                                <circle class="pc-altar" cx="390" cy="540" r="1" fill="url(#pcAltarGrad)"/>
+                            </mask>
+
+                            <pattern id="pcLayersPat" width="12" height="8" patternUnits="userSpaceOnUse">
+                                <rect width="12" height="1.6" fill="#fff"/>
+                            </pattern>
+                            <linearGradient id="pcShineGrad" x1="0" x2="1" y1="0" y2="0">
+                                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+                                <stop offset=".5" stop-color="#fff" stop-opacity=".6"/>
+                                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                            </linearGradient>
+                            <linearGradient id="pcLaserGrad" x1="0" x2="1" y1="0" y2="0">
+                                <stop offset="0" stop-color="#e9c48c" stop-opacity="0"/>
+                                <stop offset=".22" stop-color="#e9c48c" stop-opacity=".9"/>
+                                <stop offset=".5" stop-color="#fff8ea"/>
+                                <stop offset=".78" stop-color="#e9c48c" stop-opacity=".9"/>
+                                <stop offset="1" stop-color="#e9c48c" stop-opacity="0"/>
+                            </linearGradient>
+                            <radialGradient id="pcLaserHalo">
+                                <stop offset="0" stop-color="#e9c48c" stop-opacity=".42"/>
+                                <stop offset="1" stop-color="#e9c48c" stop-opacity="0"/>
+                            </radialGradient>
+                            <radialGradient id="pcSparkGlow">
+                                <stop offset="0" stop-color="#fff3d6" stop-opacity=".95"/>
+                                <stop offset=".28" stop-color="#e9c48c" stop-opacity=".45"/>
+                                <stop offset="1" stop-color="#e9c48c" stop-opacity="0"/>
+                            </radialGradient>
+                            <path id="pcTalkPath" d="M 390,470 m -300,0 a 300,300 0 1,1 600,0 a 300,300 0 1,1 -600,0"/>
+                        </defs>
+
+                        <!-- as quatro peles da mesma peça -->
+                        <g mask="url(#pcVig)">
+                            <image class="pc-layer pc-layer--altar" data-href="Img/processo/ogum-cor.webp" width="780" height="1170" mask="url(#pcAltarMask)"/>
+                            <image class="pc-layer pc-layer--sketch" data-href="Img/processo/ogum-esboco.webp" width="780" height="1170" mask="url(#pcSketchMask)"/>
+                            <image class="pc-layer pc-layer--resin" data-href="Img/processo/ogum-resina.webp" width="780" height="1170" mask="url(#pcBuildMask)"/>
+                            <g class="pc-finish" mask="url(#pcMatte)">
+                                <rect class="pc-layers" width="780" height="1170" fill="url(#pcLayersPat)" mask="url(#pcBuildMask)"/>
+                                <g transform="rotate(16 390 585)">
+                                    <rect class="pc-shine" x="-380" y="-320" width="230" height="1810" fill="url(#pcShineGrad)"/>
+                                </g>
+                            </g>
+                            <image class="pc-layer pc-layer--paint" data-href="Img/processo/ogum-recorte.webp" width="780" height="1170" mask="url(#pcPaintMask)"/>
+                        </g>
+
+                        <!-- modelagem 3D: anéis de arame em volta da peça -->
+                        <g class="pc-wire">
+                            <ellipse class="pc-meridian" cx="390" cy="575" rx="290" ry="470"/>
+                            <ellipse class="pc-meridian pc-meridian--b" cx="390" cy="575" rx="290" ry="470"/>
+                            <line class="pc-axis" x1="390" y1="70" x2="390" y2="1090"/>
+                            <ellipse class="pc-ring" cx="390" cy="160" rx="235" ry="38"/>
+                            <ellipse class="pc-ring" cx="390" cy="330" rx="225" ry="36"/>
+                            <ellipse class="pc-ring" cx="390" cy="500" rx="255" ry="41"/>
+                            <ellipse class="pc-ring" cx="390" cy="665" rx="290" ry="46"/>
+                            <ellipse class="pc-ring" cx="390" cy="830" rx="265" ry="42"/>
+                            <ellipse class="pc-ring" cx="390" cy="990" rx="280" ry="45"/>
+                            <g class="pc-nodes">
+                                <circle cx="155" cy="160" r="4"/><circle cx="625" cy="160" r="4"/>
+                                <circle cx="165" cy="330" r="4"/><circle cx="615" cy="330" r="4"/>
+                                <circle cx="135" cy="500" r="4"/><circle cx="645" cy="500" r="4"/>
+                                <circle cx="100" cy="665" r="4"/><circle cx="680" cy="665" r="4"/>
+                                <circle cx="125" cy="830" r="4"/><circle cx="655" cy="830" r="4"/>
+                                <circle cx="110" cy="990" r="4"/><circle cx="670" cy="990" r="4"/>
+                            </g>
+                        </g>
+
+                        <!-- impressão: a linha de cura que sobe -->
+                        <g class="pc-laser" transform="translate(0 1170)">
+                            <ellipse cx="390" cy="0" rx="380" ry="46" fill="url(#pcLaserHalo)"/>
+                            <rect x="20" y="-1.6" width="740" height="3.2" fill="url(#pcLaserGrad)"/>
+                        </g>
+
+                        <!-- conversa: as ondas da escuta e o anel com o que se conversa -->
+                        <g class="pc-talk">
+                            <g class="pc-ripples">
+                                <circle class="pc-ripple" cx="390" cy="470" r="64"/>
+                                <circle class="pc-ripple" cx="390" cy="470" r="64"/>
+                                <circle class="pc-ripple" cx="390" cy="470" r="64"/>
+                            </g>
+                            <g class="pc-talk-ring">
+                                <circle cx="390" cy="470" r="330" fill="none"/>
+                                <text class="pc-talk-text"><textPath href="#pcTalkPath" textLength="1860" lengthAdjust="spacing">SEU GUIA ✦ SUA ENERGIA ✦ A ESSÊNCIA ✦ TAMANHO ✦ CORES ✦ ACESSÓRIOS ✦</textPath></text>
+                            </g>
+                        </g>
+
+                        <!-- a semente de luz — vira a ponta do lápis no rascunho -->
+                        <g class="pc-spark" transform="translate(390 470)">
+                            <g class="pc-spark-body">
+                                <circle r="74" fill="url(#pcSparkGlow)"/>
+                                <path class="pc-spark-star" d="M0 -26 L1.59 -3.84 L9.19 -9.19 L3.84 -1.59 L26 0 L3.84 1.59 L9.19 9.19 L1.59 3.84 L0 26 L-1.59 3.84 L-9.19 9.19 L-3.84 1.59 L-26 0 L-3.84 -1.59 L-9.19 -9.19 L-1.59 -3.84 Z"/>
+                            </g>
+                        </g>
+
+                        <!-- axé: partículas que sobem no fim (o script cria) -->
+                        <g class="pc-axe"></g>
+                    </svg>
+                </figure>
+
+                <header class="pc-head">
+                    <h2 class="pc-title" id="processTitle" aria-label="Nosso Processo de Criação">
+                        <span class="pc-title-line">Nosso Processo</span>
+                        <span class="pc-title-line pc-title-line--accent">de Criação</span>
+                    </h2>
+                    <p class="pc-subtitle">Do Orum ao Ayê: quando o sagrado ganha forma no plano terreno</p>
+                </header>
+
+                <ol class="pc-steps">
+                    <li class="pc-step">
+                        <span class="pc-step-num" aria-hidden="true">01</span>
+                        <h3 class="pc-step-title" aria-label="Conversa com Propósito">
+                            <span class="pc-step-line">Conversa</span>
+                            <span class="pc-step-line pc-step-line--accent">com Propósito</span>
+                        </h3>
+                        <p class="pc-step-text">Conhecemos seu guia, sua energia e a essência que você quer transmitir — tamanho, cores e acessórios.</p>
+                    </li>
+                    <li class="pc-step">
+                        <span class="pc-step-num" aria-hidden="true">02</span>
+                        <h3 class="pc-step-title" aria-label="Rascunhos e Modelagem 3D">
+                            <span class="pc-step-line">Rascunhos e</span>
+                            <span class="pc-step-line pc-step-line--accent">Modelagem 3D</span>
+                        </h3>
+                        <p class="pc-step-text">Esboços artísticos que você acompanha e ajusta. Depois, o modelo 3D ganha profundidade, textura e alma.</p>
+                    </li>
+                    <li class="pc-step">
+                        <span class="pc-step-num" aria-hidden="true">03</span>
+                        <h3 class="pc-step-title" aria-label="Impressão e Acabamento">
+                            <span class="pc-step-line">Impressão e</span>
+                            <span class="pc-step-line pc-step-line--accent">Acabamento</span>
+                        </h3>
+                        <p class="pc-step-text">Impressão de alta precisão com cura e polimento. Durabilidade e perfeição nos mínimos detalhes.</p>
+                    </li>
+                    <li class="pc-step">
+                        <span class="pc-step-num" aria-hidden="true">04</span>
+                        <h3 class="pc-step-title" aria-label="Pintura Manual e Envio">
+                            <span class="pc-step-line">Pintura Manual</span>
+                            <span class="pc-step-line pc-step-line--accent">e Envio</span>
+                        </h3>
+                        <p class="pc-step-text">Cada cor aplicada com devoção, trazendo a energia do seu guia. Embalamos com axé para chegar ao seu altar.</p>
+                    </li>
+                </ol>
+
+                <nav class="pc-rail" aria-label="Etapas do processo de criação">
+                    <button type="button" class="pc-rail-item" aria-label="Etapa 1: Conversa com Propósito"><span class="pc-rail-num">01</span><span class="pc-rail-label">Conversa</span><span class="pc-rail-bar"><i></i></span></button>
+                    <button type="button" class="pc-rail-item" aria-label="Etapa 2: Rascunhos e Modelagem 3D"><span class="pc-rail-num">02</span><span class="pc-rail-label">Rascunhos</span><span class="pc-rail-bar"><i></i></span></button>
+                    <button type="button" class="pc-rail-item" aria-label="Etapa 3: Impressão e Acabamento"><span class="pc-rail-num">03</span><span class="pc-rail-label">Impressão</span><span class="pc-rail-bar"><i></i></span></button>
+                    <button type="button" class="pc-rail-item" aria-label="Etapa 4: Pintura Manual e Envio"><span class="pc-rail-num">04</span><span class="pc-rail-label">Pintura</span><span class="pc-rail-bar"><i></i></span></button>
+                </nav>
             </div>
         </section>
 
@@ -503,6 +693,6 @@
     <!-- EmailJS removido — seção newsletter está comentada, não há formulário de email ativo -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="script.js?v=2026-11-20-portal"></script>
+    <script src="script.js?v=2026-12-02-processo"></script>
 </body>
 </html>

@@ -194,24 +194,6 @@ function initStoryAnimations() {
     });
 }
 
-// Animação da seção Process
-function initProcessAnimations() {
-    // Animações de entrada desabilitadas - elementos já estão visíveis
-
-    // Pulso sutil nos números (mantido)
-    gsap.utils.toArray('.step-number').forEach((num, index) => {
-        gsap.to(num, {
-            scale: 1.1,
-            boxShadow: '0 8px 25px rgba(166, 91, 66, 0.5)',
-            duration: 2,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut',
-            delay: index * 0.3
-        });
-    });
-}
-
 // Animação da seção Benefits
 function initBenefitsAnimations() {
     // Animações desabilitadas - elementos já estão visíveis
@@ -1437,6 +1419,307 @@ function initPortal() {
     start();
 }
 
+/* ═══════════════════════════════════════════════════════════
+   PROCESSO DE CRIAÇÃO  ·  "a peça atravessa o processo"
+
+   Palco "sticky" numa seção alta; o scroll conduz uma timeline:
+   • abertura: o título no centro e a semente de luz
+   • 01 Conversa: ondas da escuta + anel com o que se conversa
+   • 02 Rascunhos: a luz vira a ponta do lápis e o traço dourado
+     se desenha; anéis de arame dão volume (modelagem 3D)
+   • 03 Impressão: a resina sobe da base com a linha de cura e as
+     camadas; depois o brilho do polimento
+   • 04 Pintura: pinceladas trazem a cor, o altar se abre em volta
+     e o axé sobe
+   Títulos entram letra a letra; as frases acendem palavra a
+   palavra. Com movimento reduzido fica a lista estática do CSS.
+   ═══════════════════════════════════════════════════════════ */
+function initProcess() {
+    const root = document.querySelector('.process');
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const MOBILE = window.matchMedia('(max-width: 968px)').matches;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const $  = sel => root.querySelector(sel);
+    const $$ = sel => Array.from(root.querySelectorAll(sel));
+
+    const stage    = $('.process-stage');
+    const visual   = $('.pc-visual');
+    const head     = $('.pc-head');
+    const title    = $('.pc-title');
+    const subtitle = $('.pc-subtitle');
+    const steps    = $$('.pc-step');
+    const railBtns = $$('.pc-rail-item');
+    const header   = document.querySelector('.header');
+
+    root.classList.add('is-cinematic');
+
+    // o palco começa abaixo do header fixo
+    const setHeader = () => root.style.setProperty('--pc-header', (header ? header.offsetHeight : 0) + 'px');
+    setHeader();
+    window.addEventListener('resize', setHeader);
+
+    // as fotos da peça só carregam perto da seção (não disputam com o portal e o 3D)
+    whenNear('.process', () => {
+        $$('image[data-href]').forEach(img => img.setAttribute('href', img.dataset.href));
+    }, '150% 0px');
+
+    // ── texto: letras nos títulos, palavras nas frases ─────
+    function splitChars(el) {
+        const words = el.textContent.trim().split(/\s+/);
+        el.textContent = '';
+        const chars = [];
+        words.forEach((word, i) => {
+            const w = document.createElement('span');
+            w.className = 'pc-w';
+            for (const ch of word) {
+                const c = document.createElement('span');
+                c.className = 'pc-c';
+                c.textContent = ch;
+                w.appendChild(c);
+                chars.push(c);
+            }
+            el.appendChild(w);
+            if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+        });
+        return chars;
+    }
+
+    function splitWords(el) {
+        const words = el.textContent.trim().split(/\s+/);
+        el.textContent = '';
+        return words.map((word, i) => {
+            const w = document.createElement('span');
+            w.className = 'pc-word';
+            w.textContent = word;
+            el.appendChild(w);
+            if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+            return w;
+        });
+    }
+
+    const titleLines = $$('.pc-title-line').map(splitChars);
+    const parts = steps.map(step => ({
+        num:   step.querySelector('.pc-step-num'),
+        lines: Array.from(step.querySelectorAll('.pc-step-line')).map(splitChars),
+        text:  step.querySelector('.pc-step-text')
+    }));
+    parts.forEach(p => { p.words = splitWords(p.text); });
+
+    // ── peças do SVG ───────────────────────────────────────
+    const talk      = $('.pc-talk');
+    const spark     = $('.pc-spark');
+    const sparkBody = $('.pc-spark-body');
+    const scribble  = $('.pc-scribble');
+    const rings     = $$('.pc-ring');
+    const meridians = $$('.pc-meridian');
+    const wireBits  = [$('.pc-nodes'), $('.pc-axis')];
+    const build     = $('.pc-build');
+    const sketchCut = $('.pc-sketch-cut');
+    const laser     = $('.pc-laser');
+    const layers    = $('.pc-layers');
+    const shine     = $('.pc-shine');
+    const finish    = [$('.pc-layer--resin'), $('.pc-finish')];
+    const blooms    = $$('.pc-bloom');
+    const altar     = $('.pc-altar');
+    const vigGrad   = $('.pc-vig-grad');
+    const axe       = $('.pc-axe');
+    const [aura, auraWarm] = $$('.pc-aura');
+    const bignum    = $('.pc-bignum');
+    const track     = $('.pc-bignum-track');
+    const chrome    = [$('.pc-eyebrow'), $('.pc-rail')];
+
+    const SEED = { x: 390, y: 470 };     // a semente de luz (no peito da imagem)
+
+    // traço que se desenha: o tracejado começa todo "vazio" e o offset vai a 0
+    // (o vão um pouco maior que o traço evita o pingo da ponta redonda antes da hora)
+    function drawable(el) {
+        const len = el.getTotalLength();
+        el.style.strokeDasharray = `${len} ${len + 12}`;
+        el.style.strokeDashoffset = len + 6;
+        return len;
+    }
+    const scribLen = drawable(scribble);
+    rings.forEach(drawable);
+
+    // axé: partículas douradas que sobem no fim
+    for (let i = 0, n = MOBILE ? 12 : 22; i < n; i++) {
+        const c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('class', 'pc-mote');
+        c.setAttribute('cx', (150 + Math.random() * 480).toFixed(0));
+        c.setAttribute('cy', (780 + Math.random() * 280).toFixed(0));
+        c.setAttribute('r', (1.4 + Math.random() * 3).toFixed(1));
+        c.style.setProperty('--rise', `${-(280 + Math.random() * 460).toFixed(0)}px`);
+        c.style.setProperty('--drift', `${((Math.random() - .5) * 90).toFixed(0)}px`);
+        c.style.animationDuration = `${(4.5 + Math.random() * 4).toFixed(2)}s`;
+        c.style.animationDelay = `${(-Math.random() * 8).toFixed(2)}s`;
+        axe.appendChild(c);
+    }
+
+    // ── abertura: as letras do título chegam (uma vez, quando a seção aparece) ──
+    const blurIn  = MOBILE ? {} : { filter: 'blur(10px)' };
+    const blurOff = MOBILE ? {} : { filter: 'blur(0px)' };
+    gsap.set(titleLines.flat(), { yPercent: 60, opacity: 0, ...blurIn });
+    gsap.set(subtitle, { opacity: 0, y: 18 });
+    gsap.timeline({ scrollTrigger: { trigger: root, start: 'top 70%', once: true } })
+        .to(titleLines[0], { yPercent: 0, opacity: 1, ...blurOff, duration: 1.1, stagger: .04, ease: 'power3.out' })
+        .to(titleLines[1], { yPercent: 0, opacity: 1, ...blurOff, duration: 1.1, stagger: .045, ease: 'power3.out' }, .3)
+        .to(subtitle, { opacity: 1, y: 0, duration: .9, ease: 'power2.out' }, .75);
+
+    // ── a timeline do scroll (unidades livres: a seção inteira vai de 0 a END) ──
+    const C   = [1, 3.2, 5.4, 7.6];      // início de cada etapa
+    const LEN = 2.2;                     // duração de cada etapa
+    const END = 10.4;
+
+    const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+    tl.set({}, {}, END);
+
+    // Tudo o que muda com o scroll é tween do próprio GSAP (estilo, variável CSS ou atributo SVG):
+    // no refresh (ex.: imagem lazy mudando a altura da página) o ScrollTrigger desfaz e refaz esses
+    // valores sozinho, mas sem disparar onUpdate — o que dependesse de callback ficaria no início.
+    // As variáveis (--pc-k, --pc-ts, --pc-ss) têm o valor de partida no styles.css: o refresh
+    // apaga o inline e é para lá que elas voltam.
+
+    // no desktop a luz nasce no centro, acima do título, e depois desce para o seu lugar:
+    // propriedade translate = (--pc-ix, --pc-iy) × --pc-k. Medido por offset* (ignora transform)
+    // e refeito a cada refresh.
+    const placeIntro = () => {
+        const sx = visual.offsetLeft + visual.offsetWidth * SEED.x / 780;
+        const sy = visual.offsetTop + visual.offsetHeight * SEED.y / 1170;
+        visual.style.setProperty('--pc-ix', (MOBILE ? 0 : stage.clientWidth / 2 - sx).toFixed(1) + 'px');
+        visual.style.setProperty('--pc-iy', (MOBILE ? 0 : head.offsetTop + title.offsetTop - 64 - sy).toFixed(1) + 'px');
+    };
+    placeIntro();
+    ScrollTrigger.addEventListener('refreshInit', placeIntro);
+
+    // começa em 0 e segura parada até ~.35: o título sai antes de a luz descer
+    const holdThenGo = t => (t < .3 ? 0 : gsap.parseEase('power2.inOut')((t - .3) / .7));
+
+    tl.to(visual, { '--pc-k': 0, duration: 1.15, ease: holdThenGo }, 0)
+      .to(head, { yPercent: -14, opacity: 0, duration: .6, ease: 'power2.in' }, .3)
+      .to([title, subtitle], { ...(MOBILE ? {} : { filter: 'blur(8px)' }), duration: .6, ease: 'power2.in' }, .3)
+      .to(chrome, { opacity: 1, duration: .4 }, .85)
+      .to(bignum, { opacity: 1, duration: .5 }, .9);
+
+    // textos de cada etapa: número, título letra a letra, frase acendendo
+    parts.forEach((p, k) => {
+        const s = C[k], e = s + LEN;
+        const chars = p.lines.flat();
+        gsap.set(chars, { yPercent: 115 });
+        gsap.set(p.words, { opacity: .22 });
+
+        tl.fromTo(p.num, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: .35, ease: 'power3.out', immediateRender: false }, s)
+          .to(p.lines[0], { yPercent: 0, duration: .5, stagger: { amount: .22 }, ease: 'power3.out' }, s + .02);
+        if (p.lines[1]) {
+            tl.to(p.lines[1], { yPercent: 0, duration: .5, stagger: { amount: .22 }, ease: 'power3.out' }, s + .14);
+        }
+        tl.fromTo(p.text, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: .45, ease: 'power2.out', immediateRender: false }, s + .22)
+          .to(p.words, { opacity: 1, duration: .18, stagger: { amount: .55 } }, s + .36);
+
+        if (k < parts.length - 1) {          // a última etapa fica
+            tl.to(chars, { yPercent: -115, duration: .42, stagger: { amount: .14 }, ease: 'power2.in' }, e - .48)
+              .to([p.num, p.text], { opacity: 0, y: -18, duration: .36, ease: 'power2.in' }, e - .42);
+        }
+    });
+
+    // número gigante: rola de 1 a 4
+    for (let k = 1; k < C.length; k++) {
+        tl.to(track, { yPercent: -25 * k, duration: .55, ease: 'power3.inOut' }, C[k] - .2);
+    }
+
+    // 01 · Conversa — as ondas da escuta e o anel com o que se conversa.
+    // A escala no SVG vai por CSS (scale + transform-box): o transform que o GSAP grava num <g>
+    // perde a origem quando o ScrollTrigger refaz os estilos, e o anel sairia do centro.
+    tl.to(talk, { opacity: 1, '--pc-ts': 1, duration: .7, ease: 'power2.out' }, C[0] - .15)
+      .to(aura, { opacity: .85, scale: 1.06, duration: .6 }, C[0] - .15)
+      .to(talk, { opacity: 0, '--pc-ts': 1.45, duration: .6, ease: 'power2.in' }, C[1] - .42);
+
+    // 02 · Rascunhos — a luz vira a ponta do lápis e o traço dourado se desenha.
+    // A ponta segue o caminho do lápis por quadros-chave tirados do próprio path.
+    const PEN_STEPS = 40;
+    const penAt = i => {
+        const pt = scribble.getPointAtLength(scribLen * i / PEN_STEPS);
+        return { attr: { transform: `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})` }, duration: 1.2 / PEN_STEPS, ease: 'none' };
+    };
+    tl.to(sparkBody, { '--pc-ss': .55, duration: .35, ease: 'power2.inOut' }, C[1] - .1)
+      .to(spark, { ...penAt(0), duration: .35, ease: 'power2.inOut' }, C[1] - .1)
+      .to(scribble, { strokeDashoffset: 0, duration: 1.2 }, C[1] + .25)
+      .to(spark, { keyframes: Array.from({ length: PEN_STEPS }, (_, i) => penAt(i + 1)) }, C[1] + .25)
+      .to(spark, { opacity: 0, duration: .25 }, C[1] + 1.42)
+      // modelagem 3D: os anéis de arame envolvem o traço
+      .to(rings, { strokeDashoffset: 0, duration: .5, stagger: .07, ease: 'power2.out' }, C[1] + 1.15)
+      .to(wireBits, { opacity: 1, duration: .35 }, C[1] + 1.3)
+      .to(meridians, { opacity: 1, duration: .45 }, C[1] + 1.35);
+
+    // 03 · Impressão — o arame vira camada; a resina sobe com a linha de cura
+    tl.to(rings, { attr: { ry: 2 }, opacity: 0, duration: .45, stagger: .04, ease: 'power2.in' }, C[2] - .32)
+      .to([...wireBits, ...meridians], { opacity: 0, duration: .35 }, C[2] - .32)
+      .to(laser, { opacity: 1, duration: .15 }, C[2] + .1)
+      .to(layers, { opacity: .24, duration: .15 }, C[2] + .1)
+      .to([build, sketchCut], { attr: { y: -10 }, duration: 1.3 }, C[2] + .15)
+      .to(laser, { attr: { transform: 'translate(0 -10)' }, duration: 1.3 }, C[2] + .15)
+      .to(laser, { opacity: 0, duration: .15 }, C[2] + 1.42)
+      // cura: a peça acende um instante; polimento: o brilho atravessa
+      .to(aura, { opacity: 1, scale: 1.2, duration: .2, ease: 'power2.out' }, C[2] + 1.45)
+      .to(aura, { opacity: .7, scale: 1.05, duration: .35, ease: 'power2.in' }, C[2] + 1.65)
+      .to(shine, { attr: { x: 980 }, duration: .5, ease: 'power1.inOut' }, C[2] + 1.5)
+      .to(layers, { opacity: .05, duration: .4 }, C[2] + 1.55);
+
+    // 04 · Pintura — a cor floresce pela peça; o altar se abre e o axé sobe
+    blooms.forEach((b, i) => {
+        tl.to(b, { attr: { r: +b.getAttribute('data-r') }, duration: .5, ease: 'power2.out' }, C[3] + .1 + i * .13);
+    });
+    tl.to(auraWarm, { opacity: 1, duration: .8 }, C[3] + .9)
+      .to(aura, { opacity: .4, duration: .8 }, C[3] + .9)
+      .to(altar, { attr: { r: 860 }, duration: .9, ease: 'power2.inOut' }, C[3] + 1.35)
+      .to(vigGrad, { attr: { r: 402 }, duration: .9, ease: 'power2.inOut' }, C[3] + 1.35)
+      .to(finish, { opacity: 0, duration: .4 }, C[3] + 1.6)
+      .to(axe, { opacity: 1, duration: .6 }, C[3] + 1.4);
+
+    // trilho: etapa atual e quanto dela já passou (também depois de cada refresh, que não chama onUpdate)
+    const bars = railBtns.map(b => b.querySelector('.pc-rail-bar i'));
+    let active = -2;
+    const updateRail = () => {
+        const t = tl.time();
+        let idx = -1;
+        for (let k = 0; k < C.length; k++) if (t >= C[k] - .25) idx = k;
+        if (idx !== active) {
+            active = idx;
+            railBtns.forEach((b, k) => {
+                b.classList.toggle('is-active', k === idx);
+                if (k === idx) b.setAttribute('aria-current', 'step');
+                else b.removeAttribute('aria-current');
+            });
+        }
+        bars.forEach((bar, k) => {
+            const span = k < C.length - 1 ? LEN : END - C[k] - .3;
+            bar.style.transform = `scaleX(${gsap.utils.clamp(0, 1, (t - C[k]) / span).toFixed(3)})`;
+        });
+    };
+    tl.eventCallback('onUpdate', updateRail);
+    ScrollTrigger.addEventListener('refresh', () => requestAnimationFrame(updateRail));
+
+    const st = ScrollTrigger.create({
+        trigger: root,
+        start: 'top top',
+        end: 'bottom bottom',
+        animation: tl,
+        scrub: MOBILE ? .5 : .8,
+        invalidateOnRefresh: true
+    });
+
+    // clicar numa etapa do trilho leva até ela
+    railBtns.forEach((btn, k) => {
+        btn.addEventListener('click', () => {
+            const t = C[k] + 1.3;            // a etapa inteira na tela
+            window.scrollTo({ top: Math.round(st.start + (st.end - st.start) * (t / END)), behavior: 'smooth' });
+        });
+    });
+
+    // animações contínuas (ondas, anel, axé) só com a seção na tela
+    new IntersectionObserver(([entry]) => root.classList.toggle('is-live', entry.isIntersecting)).observe(root);
+}
+
 // Inicializar todas as animações quando DOM carregar
 document.addEventListener('DOMContentLoaded', () => {
     // Portal primeiro: é a seção do topo (gatilhos de scroll criados de cima pra baixo)
@@ -1449,7 +1732,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initStoryAnimations();
     initAboutAnimations();
     initAboutCardReveal();
-    initProcessAnimations();
+    initProcess();
     initProductsAnimations();
     initContactAnimations();
     initHeaderAnimation();
