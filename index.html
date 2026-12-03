@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="Img/logo-branco-sem-fundo.png">
     <!-- ?v= fura o cache: o Cloudflare manda o navegador guardar CSS/JS por 4h.
          Toda vez que mudar o styles.css ou o script.js, troque o valor aqui e no script.js lá embaixo. -->
-    <link rel="stylesheet" href="styles.css?v=2026-12-02-processo">
+    <link rel="stylesheet" href="styles.css?v=2026-12-03-roda">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Raleway:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
@@ -526,6 +526,92 @@
             </div>
         </section>
 
+        <!-- ═══════════ RODA DOS GUIAS · chamada para o catálogo ═══════════ -->
+        <section class="roda" id="guias" aria-labelledby="rodaTitle">
+            <div class="roda-ambient" aria-hidden="true"></div>
+            <canvas class="roda-embers" aria-hidden="true"></canvas>
+
+            <div class="roda-inner">
+                <header class="roda-head">
+                    <p class="roda-eyebrow"><span aria-hidden="true"></span>Nosso catálogo<span aria-hidden="true"></span></p>
+                    <h2 class="roda-title" id="rodaTitle">Encontre o <em>seu guia</em>.</h2>
+                </header>
+
+                <div class="roda-info">
+                    <span class="roda-info-tag">Orixá</span>
+                    <p class="roda-info-name">Oxum</p>
+                    <p class="roda-info-desc">Senhora das águas doces, amor e fertilidade</p>
+                </div>
+
+                <div class="roda-actions">
+                    <a class="roda-cta" href="catalogo.html">
+                        Ver catálogo completo
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+                    </a>
+                    <button type="button" class="roda-link" data-whatsapp="Olá! Vim pelo site e quero encomendar a imagem do meu guia.">Encomendar o meu</button>
+                </div>
+
+                <div class="roda-wheel">
+                    <div class="roda-halo" aria-hidden="true"></div>
+                    <div class="roda-bigname" aria-hidden="true"><span class="roda-bigname-text">Oxum</span></div>
+                    <svg class="roda-orbit" viewBox="-140 -140 280 280" aria-hidden="true" focusable="false">
+                        <g class="roda-orbit-slow">
+                            <circle class="roda-orbit-dash" r="128"/>
+                        </g>
+                        <circle class="roda-orbit-line" r="100"/>
+                        <g class="roda-orbit-spin">
+                            <circle class="roda-orbit-dots" r="100"/>
+                        </g>
+                        <circle class="roda-orbit-inner" r="70"/>
+                    </svg>
+
+                    <ul class="roda-list" aria-label="Alguns guias do catálogo">
+                        <li class="roda-item" style="--i:0" data-tag="Orixá" data-desc="Senhora das águas doces, amor e fertilidade" data-accent="#e0a526">
+                            <a class="roda-card" href="catalogo.html#oxum" aria-label="Ver Oxum no catálogo"><img src="Img/guias/oxum.webp" alt="Oxum" width="360" height="540" loading="lazy" decoding="async"><span class="roda-card-shade"></span></a>
+                        </li>
+                        <li class="roda-item" style="--i:1" data-tag="Orixá" data-desc="Rainha do mar, mãe protetora de todos" data-accent="#6fa3d8">
+                            <a class="roda-card" href="catalogo.html#iemanja" aria-label="Ver Iemanjá no catálogo"><img src="Img/guias/iemanja.webp" alt="Iemanjá" width="360" height="540" loading="lazy" decoding="async"><span class="roda-card-shade"></span></a>
+                        </li>
+                        <li class="roda-item" style="--i:2" data-tag="Orixá" data-desc="Guerreiro dos caminhos, senhor do ferro" data-accent="#4a78d6">
+                            <a class="roda-card" href="catalogo.html#ogum" aria-label="Ver Ogum no catálogo"><img src="Img/guias/ogum.webp" alt="Ogum" width="360" height="540" loading="lazy" decoding="async"><span class="roda-card-shade"></span></a>
+                        </li>
+                        <li class="roda-item" style="--i:3" data-tag="Orixá" data-desc="Rei da justiça, senhor do trovão" data-accent="#e0582b">
+                            <a class="roda-card" href="catalogo.html#xango" aria-label="Ver Xangô no catálogo"><img src="Img/guias/xango.webp" alt="Xangô" width="360" height="540" loading="lazy" decoding="async"><span class="roda-card-shade"></span></a>
+                        </li>
+                        <li class="roda-item" style="--i:4" data-tag="Orixá" data-desc="Senhora dos ventos, guerreira dos raios" data-accent="#d9402e">
+                            <a class="roda-card" href="catalogo.html#iansa" aria-label="Ver Iansã no catálogo"><img src="Img/guias/iansa.webp" alt="Iansã" width="360" height="540" loading="lazy" decoding="async"><span class="roda-card-shade"></span></a>
+                        </li>
+                        <li class="roda-item" style="--i:5" data-tag="Orixá" data-desc="Caçador das matas, senhor da fartura" data-accent="#86a548">
+                            <a class="roda-card" href="catalogo.html#oxossi" aria-label="Ver Oxóssi no catálogo"><img src="Img/guias/oxossi.webp" alt="Oxóssi" width="360" height="540" loading="lazy" decoding="async"><span class="roda-card-shade"></span></a>
+                        </li>
+                        <li class="roda-item" style="--i:6" data-tag="Orixá" data-desc="A mais antiga das mães, sabedoria ancestral" data-accent="#a184d6">
+                            <a class="roda-card" href="catalogo.html#nana" aria-label="Ver Nanã no catálogo"><img src="Img/guias/nana.webp" alt="Nanã" width="360" height="540" loading="lazy" decoding="async"><span class="roda-card-shade"></span></a>
+                        </li>
+                        <li class="roda-item" style="--i:7" data-tag="Orixá" data-desc="Pai da criação, serenidade e paz" data-accent="#efe3c9">
+                            <a class="roda-card" href="catalogo.html#oxala" aria-label="Ver Oxalá no catálogo"><img src="Img/guias/oxala.webp" alt="Oxalá" width="360" height="540" loading="lazy" decoding="async"><span class="roda-card-shade"></span></a>
+                        </li>
+                        <li class="roda-item" style="--i:8" data-tag="Entidade" data-desc="Força feminina, proteção e caminhos abertos" data-accent="#d1293f">
+                            <a class="roda-card" href="catalogo.html#pombagira" aria-label="Ver Pomba Gira no catálogo"><img src="Img/guias/pombagira.webp" alt="Pomba Gira" width="360" height="540" loading="lazy" decoding="async"><span class="roda-card-shade"></span></a>
+                        </li>
+                        <li class="roda-item" style="--i:9" data-tag="Entidade" data-desc="Conselho, paciência e luz nos caminhos" data-accent="#c99b62">
+                            <a class="roda-card" href="catalogo.html#pretovelho" aria-label="Ver Preto Velho no catálogo"><img src="Img/guias/pretovelho.webp" alt="Preto Velho" width="360" height="540" loading="lazy" decoding="async"><span class="roda-card-shade"></span></a>
+                        </li>
+                        <li class="roda-item" style="--i:10" data-tag="Entidade" data-desc="Malícia sagrada e proteção das ruas" data-accent="#e8dcc6">
+                            <a class="roda-card" href="catalogo.html#zepelintra" aria-label="Ver Zé Pelintra no catálogo"><img src="Img/guias/zepelintra.webp" alt="Zé Pelintra" width="360" height="540" loading="lazy" decoding="async"><span class="roda-card-shade"></span></a>
+                        </li>
+                        <li class="roda-item" style="--i:11" data-tag="Entidade" data-desc="Liberdade, encanto e vidência" data-accent="#d4593a">
+                            <a class="roda-card" href="catalogo.html#cigana" aria-label="Ver Cigana no catálogo"><img src="Img/guias/cigana.webp" alt="Cigana" width="360" height="540" loading="lazy" decoding="async"><span class="roda-card-shade"></span></a>
+                        </li>
+                    </ul>
+
+                    <button type="button" class="roda-pause" aria-label="Pausar a roda">
+                        <svg class="roda-pause-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>
+                        <svg class="roda-play-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4a1 1 0 0 0 1.5.86l11.2-7.2a1 1 0 0 0 0-1.72L9.5 3.94A1 1 0 0 0 8 4.8z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
         <!-- <section class="products">
             <h2 class="section-title">Nossos Produtos</h2>
             <p class="section-subtitle">Cada item é criado com dedicação, tecnologia e respeito aos fundamentos sagrados</p>
@@ -693,6 +779,6 @@
     <!-- EmailJS removido — seção newsletter está comentada, não há formulário de email ativo -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="script.js?v=2026-12-02-processo"></script>
+    <script src="script.js?v=2026-12-03-roda"></script>
 </body>
 </html>

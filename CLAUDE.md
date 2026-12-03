@@ -50,6 +50,7 @@ The site uses a modular animation initialization system. Each major section has 
 - `initStoryAnimations()` - Story section with parallax icon rotation
 - `initAboutAnimations()` - Cards with floating effect and icon glow
 - `initProcess()` - Process section as a pinned, scroll-driven stage (600svh; 500svh on mobile): one piece (Ogum) goes through the four steps — light + ring of words → gold sketch drawing + wireframe → resin printing layer by layer → color blooms and the altar opens. Images in `Img/processo/` (780×1170 crops of `Img/Ogum.jpeg`). Without JS or with reduced motion, the section is a static editorial list
+- `initRoda()` - "Roda dos Guias" (catalog call-to-action after the process): a flat wheel of 12 guide photos that turns by itself counter-clockwise, lingering on each guide. The guide at the top grows and lights up; its name/description show in the center and the accent color follows it. Mouse over a photo pauses and previews it; keyboard focus brings it to the top; each photo links to `catalogo.html#<data-product>`. Pause button for the auto-rotation. Reduced motion: wheel stays still and only the light moves. Thumbnails in `Img/guias/` (360×540 WebP crops)
 - `initProductsAnimations()` - Product cards with entrance and hover effects
 - `initBenefitsAnimations()` - Benefits list with slide-in effects
 - `initNewsletterAnimations()` - Newsletter form animations
@@ -160,6 +161,7 @@ The landing page follows this flow:
 2. **Story** - Brand story and values (two-column layout)
 3. **About** - Three cards explaining tradition, technology, personalization
 4. **Process** - Four-step creation process
+4a. **Roda dos Guias** - "Encontre o seu guia": rotating wheel of guides calling to the catalog (`catalogo.js` handles `#<data-product>` links: scrolls to the piece and highlights it)
 5. **Products** - Six product categories with descriptions
 6. **Benefits** - Four benefit cards with detailed explanations
 7. **Testimonials** - Three customer testimonials

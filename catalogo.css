@@ -493,6 +493,24 @@ h1, h2, h3, h4, h5, h6 {
         0 0 0 1px rgba(166, 91, 66, 0.08);
 }
 
+/* Peça aberta por link direto (catalogo.html#oxum, vindo da roda da home) */
+.cat-product.is-linked .cat-product-visual {
+    animation: cat-linked 3s ease-out;
+}
+
+@keyframes cat-linked {
+    0%, 100% {
+        box-shadow:
+            0 8px 32px rgba(65, 50, 42, 0.12),
+            0 0 0 1px rgba(166, 91, 66, 0.05);
+    }
+    15%, 62% {
+        box-shadow:
+            0 14px 44px rgba(166, 91, 66, 0.3),
+            0 0 0 3px rgba(166, 91, 66, 0.8);
+    }
+}
+
 /* Páginas internas */
 .cat-page {
     position: absolute;

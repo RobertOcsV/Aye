@@ -647,6 +647,37 @@ function initExpandModal() {
 }
 
 // ──────────────────────────────────
+// Link direto para uma peça (catalogo.html#oxum)
+// Vem da roda de guias da home: leva até a peça e a destaca
+// ──────────────────────────────────
+function initProductLink() {
+    const slug = decodeURIComponent(location.hash.slice(1));
+    if (!slug) return;
+    const product = Array.from(document.querySelectorAll('.cat-product'))
+        .find(p => p.dataset.product === slug);
+    if (!product) return;
+
+    const go = () => {
+        // a barra de busca gruda embaixo do header: a peça fica logo abaixo dela
+        const bar = document.querySelector('.cat-filter-bar');
+        const header = document.querySelector('.cat-header');
+        const covered = bar ? (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight
+                            : (header ? header.offsetHeight : 0);
+        const top = product.getBoundingClientRect().top + window.scrollY - covered - 8;
+        // salto direto (o html tem scroll suave, que atravessaria o catálogo inteiro)
+        const html = document.documentElement;
+        html.style.scrollBehavior = 'auto';
+        window.scrollTo(0, Math.max(0, top));
+        html.style.scrollBehavior = '';
+        product.classList.add('is-linked');
+        setTimeout(() => product.classList.remove('is-linked'), 3200);
+    };
+    // depois do load, com a página já montada
+    if (document.readyState === 'complete') requestAnimationFrame(go);
+    else window.addEventListener('load', () => requestAnimationFrame(go), { once: true });
+}
+
+// ──────────────────────────────────
 // Init
 // ──────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -680,4 +711,5 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('pagehide', releaseActiveModel);
 
     ScrollTrigger.refresh();
+    initProductLink();
 });

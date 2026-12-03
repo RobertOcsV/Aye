@@ -1721,6 +1721,307 @@ function initProcess() {
 }
 
 // Inicializar todas as animações quando DOM carregar
+// ═══════════════════════════════════════════════════════════
+// RODA DOS GUIAS — chamada para o catálogo
+// Roda plana que gira sozinha, no sentido da gira (anti-horário).
+// O guia que chega no alto cresce e ganha luz; o centro mostra o
+// nome dele e a cor do ambiente acompanha. Mouse numa foto pausa a
+// roda e mostra aquele guia; clicar leva à peça no catálogo.
+// Movimento reduzido: a roda fica parada e só a luz passa de guia
+// em guia.
+// ═══════════════════════════════════════════════════════════
+function initRoda() {
+    const root = document.querySelector('.roda');
+    if (!root) return;
+
+    const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const MOBILE  = window.matchMedia('(max-width: 968px)').matches;
+    const $  = sel => root.querySelector(sel);
+    const $$ = sel => Array.from(root.querySelectorAll(sel));
+
+    const wheel    = $('.roda-wheel');
+    const items    = $$('.roda-item');
+    if (!wheel || !items.length) return;
+    const cards    = items.map(li => li.querySelector('.roda-card'));
+    const shades   = items.map(li => li.querySelector('.roda-card-shade'));
+    const spin     = $('.roda-orbit-spin');
+    const slow     = $('.roda-orbit-slow');
+    const info     = $('.roda-info');
+    const infoTag  = $('.roda-info-tag');
+    const infoName = $('.roda-info-name');
+    const infoDesc = $('.roda-info-desc');
+    const bigText  = $('.roda-bigname-text');
+    const pauseBtn = $('.roda-pause');
+    const canvas   = $('.roda-embers');
+    const header   = document.querySelector('.header');
+
+    const N = items.length;
+    const STEP = 360 / N;
+    const GUIDES = items.map(li => ({
+        name: li.querySelector('img').alt,
+        tag: li.dataset.tag,
+        desc: li.dataset.desc,
+        accent: li.dataset.accent
+    }));
+
+    const GROW   = 1.35;   // a foto do alto fica 2,35× maior
+    const PUSH   = .05;    // e se afasta um pouco do centro (fração do raio)
+    const PERIOD = 4.8;    // segundos por guia
+    const LINGER = .86;    // 0 = giro constante; perto de 1 = quase para em cada guia
+    const CALM   = 1.12;   // movimento reduzido: todas do mesmo tamanho (sem encostar)
+
+    const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+    const mod   = (n, m) => ((n % m) + m) % m;
+    const wrap  = a => mod(a + 180, 360) - 180;
+    const rand  = (a, b) => a + Math.random() * (b - a);
+    const linger = u => u - LINGER * Math.sin(2 * Math.PI * u) / (2 * Math.PI);
+    const angleAt = t => { const k = Math.floor(t); return -STEP * (k + linger(t - k)); };
+
+    root.classList.add('is-ready');
+
+    // ── medidas ────────────────────────────────────────────
+    let R = 200;
+    function measure() {
+        if (header) root.style.setProperty('--hdr', header.offsetHeight + 'px');
+        R = wheel.offsetHeight / 2.78;
+    }
+
+    // ── estado ─────────────────────────────────────────────
+    let tau = 0;            // posição da roda, em guias (cresce = gira)
+    let goal = null;        // destino quando o teclado foca um guia
+    let speed = 0;          // 0..1, acelera e freia suave
+    let userPaused = false;
+    let hoverIdx = -1;
+    let focusIdx = -1;
+    let litIdx = 0;         // movimento reduzido: guia aceso
+    let litClock = 0;
+    let shown = -1;
+    const motion = { intro: REDUCED ? 1 : 0 };   // 0→1 na primeira vez que a roda aparece
+    const last = items.map(() => ({ tr: '', sh: -1, f: -1, z: -1, o: -1 }));
+
+    // ── posiciona as fotos ─────────────────────────────────
+    function place(B) {
+        const k = motion.intro;
+        for (let i = 0; i < N; i++) {
+            const phi = i * STEP + B + (1 - k) * 46;           // entrada: chega girando
+            const d = Math.abs(wrap(phi));
+            const near = REDUCED ? 0 : (d < STEP ? Math.cos(d / STEP * Math.PI / 2) ** 2 : 0);
+            const r = R * (1 + PUSH * near) * (.9 + .1 * k);
+            const rad = phi * Math.PI / 180;
+            const s = (REDUCED ? CALM : 1 + GROW * near) * (.82 + .18 * k);
+            const tr = `translate3d(${(Math.sin(rad) * r).toFixed(1)}px,${(-Math.cos(rad) * r).toFixed(1)}px,0) scale(${s.toFixed(3)})`;
+            const L = last[i];
+            if (tr !== L.tr) { items[i].style.transform = tr; L.tr = tr; }
+
+            const lit = REDUCED ? (i === litIdx ? 1 : 0) : near;
+            const sh = i === hoverIdx ? 0 : REDUCED ? (lit ? 0 : .5) : clamp((d - 10) / 150) * .62;
+            if (Math.abs(sh - L.sh) > .008) { shades[i].style.opacity = sh.toFixed(3); L.sh = sh; }
+            const f = Math.max(lit, i === hoverIdx ? .6 : 0);
+            if (Math.abs(f - L.f) > .01) { items[i].style.setProperty('--f', f.toFixed(3)); L.f = f; }
+            const z = 1 + Math.round(near * 10);
+            if (z !== L.z) { items[i].style.zIndex = z; L.z = z; }
+            const o = clamp(k * 1.6 - (i / N) * .6);
+            if (Math.abs(o - L.o) > .01) { items[i].style.opacity = o.toFixed(3); L.o = o; }
+        }
+        if (spin) spin.setAttribute('transform', `rotate(${(B + (1 - k) * 46).toFixed(2)})`);
+        if (slow) slow.setAttribute('transform', `rotate(${(B * .5).toFixed(2)})`);
+    }
+
+    // ── guia mostrado no centro ────────────────────────────
+    const nameSize = name => `min(${Math.min(19, 100 / (name.length * .58)).toFixed(2)}vw, 20rem)`;
+
+    function setShown(i) {
+        if (i === shown) return;
+        const first = shown === -1;
+        shown = i;
+        const g = GUIDES[i];
+        root.style.setProperty('--roda-accent', g.accent);
+        setEmberColor(g.accent);
+
+        const apply = () => {
+            infoTag.textContent = g.tag;
+            infoName.textContent = g.name;
+            infoDesc.textContent = g.desc;
+            bigText.textContent = g.name;
+            bigText.style.fontSize = nameSize(g.name);
+        };
+        if (first || !window.gsap) { apply(); return; }
+
+        const dy = REDUCED ? 0 : 1;
+        gsap.killTweensOf([bigText, info]);
+        gsap.to([bigText, info], {
+            opacity: 0, yPercent: -10 * dy, duration: .2, ease: 'power2.in',
+            onComplete: () => {
+                apply();
+                gsap.fromTo(bigText, { opacity: 0, yPercent: 16 * dy }, { opacity: 1, yPercent: 0, duration: .7, ease: 'power3.out' });
+                gsap.fromTo(info, { opacity: 0, yPercent: 12 * dy }, { opacity: 1, yPercent: 0, duration: .5, ease: 'power3.out' });
+            }
+        });
+    }
+
+    // ── interação ──────────────────────────────────────────
+    cards.forEach((card, i) => {
+        card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hoverIdx = i; });
+        card.addEventListener('pointerleave', () => { if (hoverIdx === i) hoverIdx = -1; });
+    });
+
+    // teclado: o guia focado vem para o alto
+    wheel.addEventListener('focusin', e => {
+        const i = cards.indexOf(e.target.closest('.roda-card'));
+        if (i < 0) return;
+        focusIdx = i;
+        if (REDUCED) litIdx = i;
+        else goal = i + N * Math.round((tau - i) / N);
+    });
+    wheel.addEventListener('focusout', e => {
+        if (wheel.contains(e.relatedTarget)) return;
+        focusIdx = -1;
+        goal = null;
+    });
+
+    if (pauseBtn) {
+        pauseBtn.addEventListener('click', () => {
+            userPaused = !userPaused;
+            pauseBtn.setAttribute('aria-pressed', String(userPaused));
+        });
+    }
+
+    const order = $('.roda-link[data-whatsapp]');
+    if (order) {
+        order.addEventListener('click', () => {
+            const text = encodeURIComponent(order.dataset.whatsapp);
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank');
+        });
+    }
+
+    // ── brasas ─────────────────────────────────────────────
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    let W = 1, H = 1, DPR = 1;
+    const embers = [];
+    const emberRGB = [224, 165, 38];
+    const emberTarget = [224, 165, 38];
+
+    function setEmberColor(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        // mistura com dourado: a brasa nunca fica fria demais
+        emberTarget[0] = ((n >> 16) & 255) * .55 + 255 * .45;
+        emberTarget[1] = ((n >> 8) & 255) * .55 + 180 * .45;
+        emberTarget[2] = (n & 255) * .55 + 100 * .45;
+    }
+
+    function spawnEmber(e, anywhere) {
+        e.x = rand(0, W);
+        e.y = anywhere ? rand(0, H) : H + rand(0, 40);
+        e.vy = rand(14, 46);
+        e.vx = rand(-6, 6);
+        e.r = rand(.6, 2.1);
+        e.ph = rand(0, Math.PI * 2);
+        e.fl = rand(2, 6);
+        return e;
+    }
+
+    function resizeCanvas() {
+        if (!ctx) return;
+        W = Math.max(1, root.clientWidth);
+        H = Math.max(1, root.clientHeight);
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+    }
+
+    function drawEmbers(now, dt) {
+        if (!ctx || REDUCED) return;
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        for (let k = 0; k < 3; k++) emberRGB[k] += (emberTarget[k] - emberRGB[k]) * Math.min(1, dt * 2);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = `rgb(${emberRGB[0] | 0},${emberRGB[1] | 0},${emberRGB[2] | 0})`;
+        const t = now * .001;
+        for (const e of embers) {
+            e.y -= e.vy * dt;
+            e.x += (e.vx + Math.sin(t * 1.3 + e.ph) * 12) * dt;
+            if (e.y < -10) spawnEmber(e, false);
+            const life = clamp((H - e.y) / (H * .18)) * clamp(e.y / (H * .55));
+            ctx.globalAlpha = life * (.55 + .45 * Math.sin(t * e.fl + e.ph)) * .85;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+    }
+
+    // ── quadro ─────────────────────────────────────────────
+    let raf = 0, lastT = 0, inView = false;
+
+    function frame(now) {
+        raf = requestAnimationFrame(frame);
+        const dt = lastT ? Math.min(.05, (now - lastT) / 1000) : .016;
+        lastT = now;
+        const hold = userPaused || hoverIdx >= 0 || focusIdx >= 0;
+
+        let B = 0;
+        if (!REDUCED) {
+            const want = hold || motion.intro < 1 ? 0 : 1;
+            speed += (want - speed) * (1 - Math.exp(-dt * (want ? 1.6 : 6)));
+            if (goal !== null) {
+                tau += (goal - tau) * (1 - Math.exp(-dt * 5));
+                if (Math.abs(goal - tau) < 1e-4) tau = goal;
+            } else {
+                tau += dt / PERIOD * speed;
+            }
+            B = angleAt(tau);
+        } else if (!hold) {
+            litClock += dt;
+            if (litClock > PERIOD + 1) { litClock = 0; litIdx = (litIdx + 1) % N; }
+        }
+
+        place(B);
+        const featured = REDUCED ? litIdx : mod(Math.round(-B / STEP), N);
+        setShown(hoverIdx >= 0 ? hoverIdx : focusIdx >= 0 ? focusIdx : featured);
+        drawEmbers(now, dt);
+    }
+
+    function start() {
+        if (raf || !inView || document.hidden) return;
+        lastT = 0;
+        raf = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+        cancelAnimationFrame(raf);
+        raf = 0;
+    }
+
+    // ── início ─────────────────────────────────────────────
+    measure();
+    resizeCanvas();
+    if (!REDUCED) for (let i = 0; i < (MOBILE ? 30 : 64); i++) embers.push(spawnEmber({}, true));
+    place(0);
+    setShown(0);
+
+    window.addEventListener('resize', () => { measure(); resizeCanvas(); });
+
+    new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        root.classList.toggle('is-live', inView);
+        if (inView) start(); else stop();
+    }, { rootMargin: '80px 0px' }).observe(root);
+
+    // entrada: a roda chega girando quando aparece de verdade
+    if (!REDUCED) {
+        const once = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            once.disconnect();
+            if (window.gsap) gsap.to(motion, { intro: 1, duration: 2, ease: 'power3.out' });
+            else motion.intro = 1;
+        }, { threshold: .3 });
+        once.observe(wheel);
+    }
+
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     // Portal primeiro: é a seção do topo (gatilhos de scroll criados de cima pra baixo)
     initPortal();
@@ -1733,6 +2034,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initAboutAnimations();
     initAboutCardReveal();
     initProcess();
+    initRoda();
     initProductsAnimations();
     initContactAnimations();
     initHeaderAnimation();
